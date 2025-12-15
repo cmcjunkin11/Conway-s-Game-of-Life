@@ -125,15 +125,7 @@ def animate(f):
 # Create an animation
 ani = FuncAnimation(fig, animate, frames=200, interval=200)
 ani.save('animation_drawing.gif', fps=60)
-
-
-# fig = figure(dpi=600)
-# plt.scatter(x,y, marker='s', s=5)
-# plt.xlim(0, size)
-# plt.ylim(0, size)
-# plt.xticks([])  # Remove x-axis ticks
-# plt.yticks([])  # Remove y-axis ticks
-# plt.show()
 # plt.close()
+
 
     
