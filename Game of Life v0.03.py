@@ -1,7 +1,5 @@
 # -*- coding: utf-8 -*-
 """
-
-
 Game of Life Rules:
     any cell w/ fewer than 2 neighbors dies
     cells with 2 or 3 neighbors continues in the next gen (frame)
@@ -129,3 +127,4 @@ ani.save('animation_drawing.gif', fps=60)
 
 
     
+
