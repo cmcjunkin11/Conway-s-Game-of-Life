@@ -1,4 +1,4 @@
-# Game of Life Simulation
+# Conway's Game of Life Simulation
 A Conway's Game of Life implementation in Python designed for data collection and analysis. The simulation captures per-generation statistics across configurable initial conditions, outputting structured CSV data for downstream analysis.
 
 ---
