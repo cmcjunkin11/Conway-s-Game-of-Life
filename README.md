@@ -22,7 +22,7 @@ This project simulates Conway's Game of Life on a toroidal grid (edges wrap arou
 ---
 
 ## Analysis
-For methodology notes, findings, and figures from a 19-threshold sweep (0.05–0.95) at grid size 100 — including performance benchmarking, stabilization rates, and final-population outcomes per threshold — see **[Write-up.md](Write-up.md)**.
+For methodology notes, findings, and figures from a 19-threshold sweep (0.05–0.95) at grid size 100 — including performance benchmarking, stabilization rates, and final-population outcomes per threshold — see **[Write-up.md](Write-Up.md)**.
 
 ---
 
