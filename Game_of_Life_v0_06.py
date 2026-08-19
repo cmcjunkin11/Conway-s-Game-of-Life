@@ -106,7 +106,6 @@ def simulate(size: int, thresh: float, render: bool = False, max_generations: in
 
     
     running = True
-
     while running:
 
         # Event handling
@@ -136,9 +135,9 @@ def simulate(size: int, thresh: float, render: bool = False, max_generations: in
         generation += 1
         
         if not render and generation >= max_generations:
-            if not saved:
-                save(size, thresh, data)
-                saved = True
+            # if not saved:
+                # save(size, thresh, data)
+                # saved = True
             running = False
 
         # Rendering
@@ -159,9 +158,11 @@ def simulate(size: int, thresh: float, render: bool = False, max_generations: in
 
 
 if __name__ == "__main__":
-    # for thresh in np.linspace(0.05, 0.95, 19):
-    simulate(100, 0.45, render = False, max_generations = 5000)
-        
-        
+    # for s in np.arange(200, 1000, 9).astype(int):
+    # for i in np.arange(1,7):
+    for t in np.linspace(0.05, 0.95, 19):
+        simulate(100, t, render = False, max_generations = 5000)
+            
+            
         
         

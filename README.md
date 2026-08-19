@@ -1,10 +1,11 @@
-# Conway's Game of Life Simulation
+# Game of Life Simulation
 A Conway's Game of Life implementation in Python designed for data collection and analysis. The simulation captures per-generation statistics across configurable initial conditions, outputting structured CSV data for downstream analysis.
 
 ---
 
 ## Table of Contents
 - [Overview](#overview)
+- [Analysis](#analysis)
 - [Dependencies](#dependencies)
 - [Rules](#rules)
 - [Project Structure](#project-structure)
@@ -17,6 +18,11 @@ A Conway's Game of Life implementation in Python designed for data collection an
 
 ## Overview
 This project simulates Conway's Game of Life on a toroidal grid (edges wrap around) and collects rich per-generation statistics including population, births, deaths, net change, cluster count, and largest cluster size. It is designed to support exploratory data analysis and data quality workflows.
+
+---
+
+## Analysis
+For methodology notes, findings, and figures from a 19-threshold sweep (0.05–0.95) at grid size 100 — including performance benchmarking, stabilization rates, and final-population outcomes per threshold — see **[Write-up.md](Write-up.md)**.
 
 ---
 
@@ -49,7 +55,9 @@ pip install numpy scipy pygame pandas
 project/
 │
 ├── Game_of_Life_v0_06.py   # Main simulation script
+├── analysis.py             # Loads runs/ CSVs, computes summary stats, generates plots
 ├── README.md               # This file
+├── Write-up.md             # Methodology, findings, and figures
 └── runs/                   # Auto-created on first run, stores output CSVs
 ```
 
@@ -67,6 +75,13 @@ simulate(size=100, thresh=0.10, render=True)
 simulate(size=100, thresh=0.10, render=False, max_generations=5000)
 ```
 
+### Batch sweep across threshold values:
+```python
+for thresh in np.linspace(0.05, 0.95, 19):
+    simulate(100, thresh, render=False, max_generations=5000)
+```
+This produces one CSV per threshold value in the `runs/` directory.
+
 ### Interactive rendering controls:
 | Action | Result |
 |---|---|
@@ -80,10 +95,10 @@ simulate(size=100, thresh=0.10, render=False, max_generations=5000)
 ### `initialize(size, thresh) -> np.ndarray`
 Creates the initial game board.
 
-| Parameter | Type  | Default | Description                                  |
-| --------- | ----- | ------- | -------------------------------------------- |
-| `size`    | int   | 100     | Width and height of the square grid          |
-| `thresh`  | float | 0.1     | Probability that any given cell starts alive |
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `size` | int | 100 | Width and height of the square grid |
+| `thresh` | float | 0.1 | Probability that any given cell starts alive |
 
 Returns a 2D numpy array of 0s and 1s.
 
@@ -153,31 +168,39 @@ runs/size-{size}-threshold-{thresh}-{timestamp}-data.csv
 ### `simulate(size, thresh, render, max_generations)`
 Main simulation loop. Initializes the board, runs generations, collects stats, handles rendering if enabled, detects stabilization, and saves output.
 
-| Parameter         | Type  | Default | Description                                        |
-| ----------------- | ----- | ------- | -------------------------------------------------- |
-| `size`            | int   | 500     | Grid width and height                              |
-| `thresh`          | float | 0.3     | Initial cell density                               |
-| `render`          | bool  | False   | Enable pygame visualization                        |
-| `max_generations` | int   | 10000   | Max generations before forced exit (headless only) |
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `size` | int | — | Grid width and height |
+| `thresh` | float | — | Initial cell density |
+| `render` | bool | False | Enable pygame visualization |
+| `max_generations` | int | 10000 | Max generations before forced exit (headless only) |
 
-**Stabilization detection:** The simulation exits when `net_change == 0`, indicating no births or deaths occurred in the last generation. When `render=False`, `max_generations` acts as a safety exit if stabilization is never reached.
+**Stabilization detection:** The simulation exits when `net_change == 0` for 5 consecutive generations, indicating no births or deaths occurred over that span. When `render=False`, `max_generations` acts as a safety exit if stabilization is never reached. Note that `net_change == 0` alone doesn't distinguish a population that settled into a stable, living equilibrium from one that died out entirely — both leave `net_change` at zero. See [Write-up.md](Write-up.md) for how this is disambiguated using final population and what it means for the results.
 
 ---
 
 ## Output Data
 Each run produces one CSV with one row per generation:
 
-| Column            | Type | Description                     |
-| ----------------- | ---- | ------------------------------- |
-| `generation`      | int  | Generation number (0-indexed)   |
-| `population`      | int  | Live cell count                 |
-| `births`          | int  | New live cells this generation  |
-| `deaths`          | int  | Cells that died this generation |
-| `net_change`      | int  | births - deaths                 |
-| `num_clusters`    | int  | Disconnected live regions       |
-| `largest_cluster` | int  | Size of largest live region     |
+| Column | Type | Description |
+|---|---|---|
+| `generation` | int | Generation number (0-indexed) |
+| `population` | int | Live cell count |
+| `births` | int | New live cells this generation |
+| `deaths` | int | Cells that died this generation |
+| `net_change` | int | births - deaths |
+| `num_clusters` | int | Disconnected live regions |
+| `largest_cluster` | int | Size of largest live region |
 
 ---
 
-## Limitations
-No pattern detection for different [spaceship](https://en.wikipedia.org/wiki/Conway%27s_Game_of_Life#Pattern_taxonomy) patterns. This can cause some stabilized simulations to be under represented due to the nature of how some spaceships interact with each other.
+## Configuration
+The default batch sweep at the bottom of the script runs 19 evenly spaced threshold values from 0.05 to 0.95:
+
+```python
+if __name__ == "__main__":
+    for thresh in np.linspace(0.05, 0.95, 19):
+        simulate(100, thresh, render=False, max_generations=5000)
+```
+
+Adjust `size`, the `linspace` range, or `max_generations` to control run scope and output volume.
